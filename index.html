@@ -1,0 +1,568 @@
+<!-- Chosen Palette: Warm Bakery (Amber/Orange/Rose) - Grounded in Amber-50 for dough-like background, with Amber-700 for crust/main text, and Rose-500 accents for 'Mentaiko'. -->
+
+<!-- Application Structure Plan: Designed as a 'Strategic Narrative Dashboard' to visualize the Business Plan for the Monodzukuri Subsidy.
+1. Hero & Profile: Establishes identity (Kamepan, Sumida-ku) and the 'Anchor Product' (Mentai Madonna) context immediately.
+2. The Bottleneck Simulation (Interactive Core): A dynamic section where users toggle between 'Current State' and 'Future State'. This visualizes the core logic of the business plan (Capacity vs. Demand) using Chart.js, proving the necessity of the investment.
+3. Investment Breakdown: Clear, transparent listing of the 47.8M JPY equipment, mapped to specific production benefits.
+4. Growth Trajectory: A financial projection chart showing the correlation between the investment and sales/wage growth (Key Performance Indicators).
+5. Subsidy Calculator: A functional tool for the user to estimate grant amounts based on the specific investment figure provided.
+This structure moves from 'Qualitative Story' to 'Quantitative Proof', mirroring the mental model of a subsidy examiner. -->
+
+<!-- Visualization & Content Choices:
+1. Product Focus: HTML/CSS styled card for 'Mentai Madonna' to visualize the revenue driver. Goal: Establish emotional connection to the product.
+2. Production Capacity Chart (Chart.js Bar): Interactive. Goal: Compare 'Dough Production' vs 'Baking' vs 'Demand'. Justification: Shows the bottleneck clearly (Theory of Constraints).
+3. Financial Projection (Chart.js Line): Goal: Show 5-year growth. Justification: Standard requirement for Monodzukuri subsidy (Value Added Amount).
+4. Investment Table (HTML Grid): Goal: List specific machinery. Justification: Clarity on the 47M JPY spend based on provided estimates.
+5. Interactive Elements: Buttons to toggle scenarios, Input fields for subsidy calculation.
+CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>有限会社亀屋（かめぱん）ものづくり補助金 事業計画ビジュアライザー</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans JP', sans-serif; background-color: #fff8f1; color: #431407; }
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 800px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            height: 300px; 
+            max-height: 400px; 
+        }
+        @media (min-width: 768px) { .chart-container { height: 350px; } }
+        .glass-panel { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border: 1px solid #fed7aa; }
+        .section-title { position: relative; display: inline-block; }
+        .section-title::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 60%; height: 4px; background-color: #f43f5e; border-radius: 2px; }
+        .kame-shadow { box-shadow: 4px 4px 0px 0px #fbbf24; }
+        .highlight-text { background: linear-gradient(120deg, #fef3c7 0%, #fef3c7 100%); box-shadow: inset 0 -0.5em 0 0 #fcd34d; }
+    </style>
+</head>
+<body class="antialiased selection:bg-rose-200 selection:text-rose-900">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/95 border-b border-orange-200 shadow-sm backdrop-blur">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-2">
+                    <span class="text-2xl">🐢</span>
+                    <span class="font-bold text-xl text-orange-800 tracking-tight">有限会社亀屋 事業計画</span>
+                </div>
+                <div class="hidden md:flex space-x-8 text-sm font-medium text-orange-900">
+                    <a href="#summary" class="hover:text-rose-600 transition-colors">企業概要</a>
+                    <a href="#challenge" class="hover:text-rose-600 transition-colors">課題と解決</a>
+                    <a href="#investment" class="hover:text-rose-600 transition-colors">設備投資計画</a>
+                    <a href="#growth" class="hover:text-rose-600 transition-colors">成長予測</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="bg-gradient-to-br from-orange-50 to-amber-100 py-12 md:py-20 border-b border-orange-200">
+        <div class="max-w-5xl mx-auto px-4 text-center">
+            <span class="inline-block py-1 px-3 rounded-full bg-rose-100 text-rose-700 text-sm font-bold mb-4 border border-rose-200">ものづくり補助金 第22次公募対応</span>
+            <h1 class="text-3xl md:text-5xl font-bold mb-6 leading-tight text-orange-950">
+                立花工場の<span class="text-rose-600">生産性革命</span>で<br>
+                「明太マドンナ」を地域の食卓へ
+            </h1>
+            <p class="text-lg md:text-xl text-orange-800/80 max-w-2xl mx-auto mb-10">
+                焼成能力の向上により顕在化した「生地製造」のボトルネックを解消。<br>
+                最新設備による製造ラインの再構築で、労働生産性の向上と賃上げを実現します。
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="#challenge" class="bg-rose-600 text-white px-8 py-3 rounded-lg font-bold shadow-lg hover:bg-rose-700 transition-all transform hover:-translate-y-1 kame-shadow">
+                    課題解決シミュレーションを見る
+                </a>
+                <div class="bg-white px-6 py-3 rounded-lg font-bold text-orange-800 border border-orange-200 shadow-sm flex items-center gap-2">
+                    <span>📍 東京都墨田区立花</span>
+                </div>
+                <div class="bg-white px-6 py-3 rounded-lg font-bold text-orange-800 border border-orange-200 shadow-sm flex items-center gap-2">
+                    <span>👥 従業員 約50名</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Wrapper -->
+    <main class="max-w-6xl mx-auto px-4 py-12 space-y-20">
+
+        <!-- SECTION 1: Company & Product Context -->
+        <section id="summary" class="scroll-mt-24">
+            <h2 class="text-2xl font-bold mb-6 section-title">1. 事業背景：地域一番店の挑戦</h2>
+            <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-orange-100 grid md:grid-cols-2 gap-8 items-center">
+                
+                <!-- Text Context -->
+                <div class="space-y-4">
+                    <p class="text-gray-700 leading-relaxed">
+                        創業約70年、東京都墨田区立花に根付く「かめぱん」。
+                        過去のものづくり補助金活用により、長年の課題であった「焼成工程（オーブン能力）」は解決を見ました。
+                    </p>
+                    <p class="text-gray-700 leading-relaxed">
+                        しかし、焼成能力の向上は、新たな課題を浮き彫りにしました。
+                        それは、上流工程である<span class="font-bold text-rose-600">「生地製造」の供給不足</span>です。
+                        圧倒的一番人気商品「明太マドンナ」は、需要に対して製造が全く追いついておらず、
+                        日々の機会損失を生み出しています。
+                    </p>
+                    <div class="bg-orange-50 p-4 rounded-lg border-l-4 border-orange-400">
+                        <h4 class="font-bold text-orange-900 mb-1">事業のゴール</h4>
+                        <p class="text-sm text-orange-800">
+                            既存の立花工場内に最新の生地製造設備を導入し、ボトルネックを解消。
+                            「明太マドンナ」を安定増産し、それを呼び水とした全商品の売上拡大を目指す。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Product Visualization (CSS Art/Card) -->
+                <div class="bg-gradient-to-br from-orange-100 to-rose-50 rounded-xl p-8 flex flex-col items-center justify-center text-center relative overflow-hidden group border border-rose-100 shadow-sm">
+                    <div class="absolute top-0 right-0 bg-rose-500 text-white text-xs font-bold px-3 py-1 rounded-bl-lg">Anchor Product</div>
+                    
+                    <!-- Visual Representation of the Bread -->
+                    <div class="w-48 h-20 bg-[#eecfa1] rounded-full shadow-lg relative mb-4 transform group-hover:scale-105 transition-transform duration-300 border-2 border-[#d4a373] flex items-center justify-center overflow-hidden">
+                        <div class="w-full h-2 bg-[#f43f5e]/60 absolute top-1/2 left-0 transform -translate-y-1/2 blur-sm"></div> <!-- Mentaiko filling -->
+                        <span class="text-4xl relative z-10 drop-shadow-sm">🥖</span>
+                    </div>
+                    
+                    <h3 class="text-2xl font-bold text-gray-800 mb-1">明太マドンナ</h3>
+                    <p class="text-rose-600 font-bold mb-2">🐢 かめぱん不動のNo.1</p>
+                    <p class="text-sm text-gray-600 bg-white/60 px-4 py-2 rounded-full border border-gray-100">
+                        機会損失発生中 ⚠️ 製造が追いつきません
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: Interactive Bottleneck Simulation -->
+        <section id="challenge" class="scroll-mt-24">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-2 section-title">2. 課題の構造と解決策</h2>
+                <p class="text-gray-600 mt-4">
+                    なぜ「生地製造」への投資が必要なのか？現在のボトルネックと、投資後の生産体制の変化をシミュレーションします。
+                    下のボタンで状況を切り替えてください。
+                </p>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-6 md:p-8 shadow-lg">
+                <!-- Controls -->
+                <div class="flex justify-center gap-4 mb-8">
+                    <button id="btn-current" class="px-6 py-3 rounded-full font-bold bg-gray-200 text-gray-600 hover:bg-gray-300 transition-all focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 active-state-btn">
+                        現状（Before）
+                    </button>
+                    <button id="btn-future" class="px-6 py-3 rounded-full font-bold bg-rose-100 text-rose-600 hover:bg-rose-200 transition-all focus:ring-2 focus:ring-offset-2 focus:ring-rose-500">
+                        導入後（After）
+                    </button>
+                </div>
+
+                <!-- Chart Container -->
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2">
+                        <div class="bg-white rounded-xl p-4 shadow-inner border border-gray-100">
+                            <div class="chart-container">
+                                <canvas id="bottleneckChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Description Panel -->
+                    <div class="flex flex-col justify-center space-y-4">
+                        <div id="status-panel" class="bg-white rounded-xl p-6 border-l-8 border-gray-400 shadow-sm transition-all duration-300">
+                            <h3 id="status-title" class="text-xl font-bold text-gray-800 mb-2">現状：生地製造が限界</h3>
+                            <p id="status-desc" class="text-gray-600 text-sm leading-relaxed mb-4">
+                                以前の投資でオーブンの焼成能力は十分にありますが、老朽化したミキサーや発酵管理設備の能力不足により、生地供給がボトルネックになっています。結果、需要に応えきれず、売上の天井に当たっています。
+                            </p>
+                            <div class="flex items-center gap-3 pt-4 border-t border-gray-100">
+                                <div class="text-center">
+                                    <span class="block text-xs text-gray-500">日産数</span>
+                                    <span id="metric-production" class="text-xl font-bold text-gray-800">600個</span>
+                                </div>
+                                <div class="text-gray-300">→</div>
+                                <div class="text-center">
+                                    <span class="block text-xs text-gray-500">機会損失</span>
+                                    <span id="metric-loss" class="text-xl font-bold text-rose-600">大</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Insight Badge -->
+                        <div class="bg-amber-100 text-amber-800 text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-2">
+                            <span>💡</span>
+                            <span>設備導入で「スループット」が最大化されます</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: Investment Details -->
+        <section id="investment" class="scroll-mt-24">
+            <h2 class="text-2xl font-bold mb-6 section-title">3. 導入設備詳細（立花工場）</h2>
+            <p class="text-gray-600 mb-6">
+                総額 4,785万円の戦略的投資。単なる老朽更新ではなく、生産プロセスを革新する設備群を既存工場に導入します。
+            </p>
+
+            <div class="overflow-hidden rounded-xl border border-orange-200 shadow-sm bg-white">
+                <table class="min-w-full divide-y divide-orange-200">
+                    <thead class="bg-orange-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-orange-800 uppercase tracking-wider">設備名称</th>
+                            <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-orange-800 uppercase tracking-wider hidden md:table-cell">役割・効果</th>
+                            <th scope="col" class="px-6 py-4 text-right text-xs font-bold text-orange-800 uppercase tracking-wider">見積金額（税抜）</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-orange-100">
+                        <tr class="hover:bg-orange-50/50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">
+                                <span class="block text-lg">高機能オーブンシステム</span>
+                                <span class="text-xs text-gray-500">トーラックスオーブン等</span>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-600 hidden md:table-cell">
+                                既存ラインとの連携強化、焼成品質の均一化、多品種少量生産の効率化。
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right font-mono text-gray-700">¥17,380,000</td>
+                        </tr>
+                        <tr class="hover:bg-orange-50/50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">
+                                <span class="block text-lg">プレハブ冷凍冷蔵庫</span>
+                                <span class="text-xs text-gray-500">カートイン式・ドゥコン等</span>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-600 hidden md:table-cell">
+                                生地の大量ストックを実現。オーバーナイト製法による早朝作業の軽減。
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right font-mono text-gray-700">¥15,950,000</td>
+                        </tr>
+                        <tr class="hover:bg-orange-50/50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">
+                                <span class="block text-lg">その他製造付帯設備</span>
+                                <span class="text-xs text-gray-500">厨房機器・改修工事一式</span>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-600 hidden md:table-cell">
+                                工場内動線の最適化、衛生環境の向上。
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right font-mono text-gray-700">¥5,500,000</td>
+                        </tr>
+                         <tr class="hover:bg-orange-50/50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">
+                                <span class="block text-lg">附帯工事・機器類</span>
+                                <span class="text-xs text-gray-500">設置・調整費等</span>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-600 hidden md:table-cell">
+                                機器導入に伴う付帯設備費用。
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right font-mono text-gray-700">¥9,025,000</td>
+                        </tr>
+                        <tr class="bg-orange-100/50">
+                            <td class="px-6 py-4 whitespace-nowrap font-bold text-orange-900">合計</td>
+                            <td class="px-6 py-4 hidden md:table-cell"></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right font-bold text-xl text-rose-600 font-mono">¥47,855,000</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTION 4: Growth Projection Chart -->
+        <section id="growth" class="scroll-mt-24">
+            <h2 class="text-2xl font-bold mb-6 section-title">4. 5ヵ年事業計画（成長シミュレーション）</h2>
+            <p class="text-gray-600 mb-6">
+                ボトルネック解消による売上増を原資とし、持続的な賃上げ（年率1.5%以上）と付加価値額の向上（年率3%以上）を達成します。
+            </p>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Line Chart -->
+                <div class="lg:col-span-2 bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                    <div class="chart-container">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="space-y-4">
+                    <div class="bg-gradient-to-r from-emerald-50 to-teal-50 p-6 rounded-xl border border-emerald-100">
+                        <h4 class="text-emerald-800 font-bold mb-1">付加価値額</h4>
+                        <div class="text-3xl font-bold text-emerald-600">+15%<span class="text-sm text-gray-500 font-normal ml-2">（5年後）</span></div>
+                        <p class="text-xs text-emerald-700 mt-2">生産性向上と高収益商品（明太マドンナ）の比率向上により達成</p>
+                    </div>
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-xl border border-blue-100">
+                        <h4 class="text-blue-800 font-bold mb-1">給与支給総額</h4>
+                        <div class="text-3xl font-bold text-blue-600">+7.5%<span class="text-sm text-gray-500 font-normal ml-2">（5年後）</span></div>
+                        <p class="text-xs text-blue-700 mt-2">利益を従業員へ還元。定着率向上と採用力強化へ</p>
+                    </div>
+                    
+                    <!-- Subsidy Calculator Component -->
+                    <div class="bg-white p-6 rounded-xl border-2 border-dashed border-orange-300">
+                        <h4 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
+                            <span>🧮</span> 補助金額 概算
+                        </h4>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="text-xs text-gray-500 block mb-1">対象経費（税抜）</label>
+                                <input type="text" value="47,855,000" disabled class="w-full bg-gray-100 border border-gray-300 rounded px-3 py-2 text-right font-mono text-gray-600">
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-500 block mb-1">補助率を選択</label>
+                                <select id="subsidy-rate" class="w-full bg-white border border-orange-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                    <option value="0.5">通常枠 (1/2)</option>
+                                    <option value="0.666">省力化/賃上げ枠 (2/3)</option>
+                                </select>
+                            </div>
+                            <div class="pt-2 border-t border-gray-100 mt-2">
+                                <label class="text-xs text-gray-500 block">補助金見込額</label>
+                                <div id="subsidy-result" class="text-2xl font-bold text-rose-600 text-right font-mono">¥23,927,500</div>
+                                <p class="text-[10px] text-gray-400 mt-1">※実際の上限額は申請枠により異なります。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final CTA/Footer -->
+        <footer class="text-center py-12 border-t border-orange-200 mt-12 bg-orange-50">
+            <div class="max-w-4xl mx-auto px-4">
+                <h3 class="text-xl font-bold text-orange-900 mb-2">有限会社亀屋（かめぱん）</h3>
+                <p class="text-gray-500 text-sm mb-6">東京都墨田区立花 | 創業70年 | 従業員約50名</p>
+                <div class="text-xs text-gray-400 space-y-1">
+                    <p>※本ページは「ものづくり補助金」申請に向けた事業計画の草案ビジュアライザーです。</p>
+                    <p>※数値は提供された見積書および概算シミュレーションに基づいています。</p>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- JavaScript Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- 1. Bottleneck Chart (Bar Chart) ---
+            const bottleneckCtx = document.getElementById('bottleneckChart').getContext('2d');
+            
+            // Data definitions
+            const currentData = [1000, 1000, 600]; // Demand, Baking, Dough
+            const futureData = [1000, 1000, 1200]; // Demand, Baking, Dough (Improved)
+            
+            const bottleneckChart = new Chart(bottleneckCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['市場需要（明太マドンナ）', '焼成能力（既存オーブン）', '生地製造能力'],
+                    datasets: [{
+                        label: '個数/日',
+                        data: currentData,
+                        backgroundColor: [
+                            'rgba(200, 200, 200, 0.5)', // Demand (Gray)
+                            'rgba(251, 191, 36, 0.6)',  // Baking (Amber)
+                            'rgba(244, 63, 94, 0.8)'    // Dough (Rose - The Bottleneck)
+                        ],
+                        borderColor: [
+                            'rgba(200, 200, 200, 1)',
+                            'rgba(251, 191, 36, 1)',
+                            'rgba(244, 63, 94, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        title: { display: true, text: 'ボトルネック分析（日産能力）' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y + ' 個';
+                                }
+                            }
+                        },
+                        annotation: {
+                            annotations: {
+                                line1: {
+                                    type: 'line',
+                                    yMin: 600,
+                                    yMax: 600,
+                                    borderColor: 'rgba(244, 63, 94, 0.5)',
+                                    borderWidth: 2,
+                                    borderDash: [6, 6],
+                                    label: {
+                                        content: '現在の限界',
+                                        enabled: true,
+                                        position: 'end'
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 1400,
+                            title: { display: true, text: '製造個数（日）' }
+                        }
+                    }
+                }
+            });
+
+            // Interaction Logic for Bottleneck Chart
+            const btnCurrent = document.getElementById('btn-current');
+            const btnFuture = document.getElementById('btn-future');
+            const statusPanel = document.getElementById('status-panel');
+            const statusTitle = document.getElementById('status-title');
+            const statusDesc = document.getElementById('status-desc');
+            const metricProd = document.getElementById('metric-production');
+            const metricLoss = document.getElementById('metric-loss');
+
+            const setScenario = (isFuture) => {
+                if (isFuture) {
+                    // Update Chart
+                    bottleneckChart.data.datasets[0].data = futureData;
+                    bottleneckChart.data.datasets[0].backgroundColor = [
+                        'rgba(200, 200, 200, 0.5)',
+                        'rgba(251, 191, 36, 0.6)',
+                        'rgba(16, 185, 129, 0.8)' // Green for Resolved
+                    ];
+                    bottleneckChart.data.datasets[0].borderColor = [
+                        'rgba(200, 200, 200, 1)',
+                        'rgba(251, 191, 36, 1)',
+                        'rgba(16, 185, 129, 1)'
+                    ];
+                    bottleneckChart.update();
+
+                    // Update Text
+                    statusPanel.classList.remove('border-gray-400');
+                    statusPanel.classList.add('border-emerald-500');
+                    statusTitle.innerText = "導入後：ボトルネック解消";
+                    statusTitle.classList.remove('text-gray-800');
+                    statusTitle.classList.add('text-emerald-700');
+                    statusDesc.innerHTML = "新設備により生地製造能力が倍増。焼成能力と同期し、<span class='font-bold bg-emerald-100 text-emerald-800 px-1'>需要を完全に満たす生産体制</span>が確立。機会損失が消失し、売上が最大化します。";
+                    metricProd.innerText = "1,000個超";
+                    metricLoss.innerText = "ゼロ";
+                    metricLoss.classList.remove('text-rose-600');
+                    metricLoss.classList.add('text-emerald-600');
+
+                    // Button Styles
+                    btnFuture.classList.add('bg-rose-600', 'text-white', 'shadow-md');
+                    btnFuture.classList.remove('bg-rose-100', 'text-rose-600');
+                    btnCurrent.classList.remove('bg-gray-600', 'text-white', 'shadow-md');
+                    btnCurrent.classList.add('bg-gray-200', 'text-gray-600');
+
+                } else {
+                    // Revert to Current
+                    bottleneckChart.data.datasets[0].data = currentData;
+                    bottleneckChart.data.datasets[0].backgroundColor = [
+                        'rgba(200, 200, 200, 0.5)', 
+                        'rgba(251, 191, 36, 0.6)', 
+                        'rgba(244, 63, 94, 0.8)'
+                    ];
+                    bottleneckChart.data.datasets[0].borderColor = [
+                        'rgba(200, 200, 200, 1)',
+                        'rgba(251, 191, 36, 1)',
+                        'rgba(244, 63, 94, 1)'
+                    ];
+                    bottleneckChart.update();
+
+                    // Revert Text
+                    statusPanel.classList.add('border-gray-400');
+                    statusPanel.classList.remove('border-emerald-500');
+                    statusTitle.innerText = "現状：生地製造が限界";
+                    statusTitle.classList.add('text-gray-800');
+                    statusTitle.classList.remove('text-emerald-700');
+                    statusDesc.innerText = "以前の投資でオーブンの焼成能力は十分にありますが、老朽化したミキサーや発酵管理設備の能力不足により、生地供給がボトルネックになっています。結果、需要に応えきれず、売上の天井に当たっています。";
+                    metricProd.innerText = "600個";
+                    metricLoss.innerText = "大";
+                    metricLoss.classList.add('text-rose-600');
+                    metricLoss.classList.remove('text-emerald-600');
+
+                    // Button Styles
+                    btnCurrent.classList.add('bg-gray-600', 'text-white', 'shadow-md');
+                    btnCurrent.classList.remove('bg-gray-200', 'text-gray-600');
+                    btnFuture.classList.remove('bg-rose-600', 'text-white', 'shadow-md');
+                    btnFuture.classList.add('bg-rose-100', 'text-rose-600');
+                }
+            };
+
+            btnCurrent.addEventListener('click', () => setScenario(false));
+            btnFuture.addEventListener('click', () => setScenario(true));
+            
+            // Initialize button state
+            btnCurrent.classList.add('bg-gray-600', 'text-white', 'shadow-md');
+            btnCurrent.classList.remove('bg-gray-200', 'text-gray-600');
+
+            // --- 2. Growth Chart (Line Chart) ---
+            const growthCtx = document.getElementById('growthChart').getContext('2d');
+            
+            new Chart(growthCtx, {
+                type: 'line',
+                data: {
+                    labels: ['基準年度', '1年後', '2年後', '3年後', '4年後', '5年後'],
+                    datasets: [
+                        {
+                            label: '売上高 (伸び率)',
+                            data: [100, 110, 118, 130, 140, 150],
+                            borderColor: 'rgba(234, 88, 12, 1)', // Orange
+                            backgroundColor: 'rgba(234, 88, 12, 0.1)',
+                            fill: true,
+                            tension: 0.3
+                        },
+                        {
+                            label: '給与支給総額',
+                            data: [100, 101.5, 103, 104.5, 106, 107.5],
+                            borderColor: 'rgba(59, 130, 246, 1)', // Blue
+                            borderDash: [5, 5],
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: '事業計画：売上と賃上げの推移 (基準=100)' },
+                        tooltip: { mode: 'index', intersect: false }
+                    },
+                    scales: {
+                        y: {
+                            title: { display: true, text: '指数 (基準年=100)' }
+                        }
+                    }
+                }
+            });
+
+            // --- 3. Subsidy Calculator ---
+            const totalInvestment = 47855000;
+            const rateSelect = document.getElementById('subsidy-rate');
+            const resultDisplay = document.getElementById('subsidy-result');
+
+            function calcSubsidy() {
+                const rate = parseFloat(rateSelect.value);
+                let amount = Math.floor(totalInvestment * rate);
+                
+                // Format currency
+                const formatter = new Intl.NumberFormat('ja-JP', {
+                    style: 'currency',
+                    currency: 'JPY'
+                });
+                resultDisplay.innerText = formatter.format(amount);
+            }
+
+            rateSelect.addEventListener('change', calcSubsidy);
+            calcSubsidy(); // Initial calc
+            
+            // --- 4. Smooth Scroll for Nav ---
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
